@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aspire &amp; Beyond · First light is coming</title>
+<meta name="description" content="Profile building and documentation for professionals looking beyond the H-1B. Opening soon.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10 54 Q18 52 22 46 L32 34 Q38 26 44 18' fill='none' stroke='%2312284C' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='54' r='4.5' fill='%23EEF2F7' stroke='%2312284C' stroke-width='3.5'/%3E%3Ccircle cx='22' cy='46' r='4.5' fill='%23EEF2F7' stroke='%2312284C' stroke-width='3.5'/%3E%3Ccircle cx='32' cy='34' r='4.5' fill='%23EEF2F7' stroke='%2312284C' stroke-width='3.5'/%3E%3Cpath d='M52 4 Q53.5 12.5 62 14 Q53.5 15.5 52 24 Q50.5 15.5 42 14 Q50.5 12.5 52 4Z' fill='%23F28C1E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&amp;family=Lato:wght@400;900&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 110%,#F7D9B5 0%,#EEF2F7 55%);color:#16213A;font:400 17px/1.6 Lato,system-ui,sans-serif;padding:32px}
+.box{max-width:720px;text-align:center}
+.star{animation:glow 3.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes glow{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
+h1{font-family:Fraunces,Georgia,serif;font-weight:400;color:#12284C;font-size:clamp(44px,8vw,88px);line-height:1;margin:28px 0 0;letter-spacing:-.015em}
+h1 em{color:#C9690A}
+p{color:#5E6B80;font-size:19px;margin:22px auto 0;max-width:560px}
+.cd{display:flex;gap:14px;justify-content:center;margin-top:36px}
+.cd div{background:#fff;border:1px solid #D7DFEA;border-radius:18px;padding:14px 0;width:86px}
+.cd b{display:block;font-family:Fraunces,serif;font-weight:400;font-size:36px;color:#12284C;line-height:1.1}
+.cd span{font-size:11px;font-weight:900;letter-spacing:.16em;color:#C9690A}
+.mail{display:inline-block;margin-top:34px;font-weight:900;color:#12284C;border-bottom:2px solid #F28C1E;padding-bottom:2px;text-decoration:none}
+small{display:block;margin-top:40px;color:#5E6B80;font-size:13px}
+@media (prefers-reduced-motion:reduce){.star{animation:none}}
+</style>
+</head>
+<body>
+<main class="box">
+<svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 54 Q18 52 22 46 L32 34 Q38 26 44 18" fill="none" stroke="#12284C" stroke-width="4.5" stroke-linecap="round"/><circle cx="10" cy="54" r="4.5" fill="#EEF2F7" stroke="#12284C" stroke-width="3.5"/><circle cx="22" cy="46" r="4.5" fill="#EEF2F7" stroke="#12284C" stroke-width="3.5"/><circle cx="32" cy="34" r="4.5" fill="#EEF2F7" stroke="#12284C" stroke-width="3.5"/><path class="star" d="M52 4 Q53.5 12.5 62 14 Q53.5 15.5 52 24 Q50.5 15.5 42 14 Q50.5 12.5 52 4Z" fill="#F28C1E"/></svg>
+<h1>Good things take <em>their time.</em></h1>
+<p>Aspire &amp; Beyond is almost here. Profile building and documentation for professionals looking beyond the H-1B, done honestly, one step at a time.</p>
+<div class="cd" id="cd" aria-label="Time until launch"><div><b id="d">00</b><span>DAYS</span></div><div><b id="h">00</b><span>HOURS</span></div><div><b id="m">00</b><span>MINS</span></div><div><b id="s">00</b><span>SECS</span></div></div>
+<a class="mail" href="mailto:hello@aspireandbeyond.org">Say hello early: hello@aspireandbeyond.org</a>
+<small>Aspire &amp; Beyond Consulting Partners</small>
+</main>
+<script>
+const T=new Date('2026-12-09T10:45:00+05:30').getTime(),p=n=>String(n).padStart(2,'0');
+function tick(){let r=Math.max(0,T-Date.now());const d=Math.floor(r/864e5);r-=d*864e5;const h=Math.floor(r/36e5);r-=h*36e5;const m=Math.floor(r/6e4);const s=Math.floor((r-m*6e4)/1e3);
+document.getElementById('d').textContent=p(d);document.getElementById('h').textContent=p(h);document.getElementById('m').textContent=p(m);document.getElementById('s').textContent=p(s)}
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
