@@ -123,7 +123,7 @@ details p{margin:12px 0 0;max-width:760px;color:var(--mute)}
 </a>
 <nav style="display:flex;align-items:center;gap:28px">
 <a class="nl" href="story.html">Their story</a><a class="nl" href="#how">How we work</a><a class="nl" href="#paths">Paths</a><a class="nl" href="#pricing">Pricing</a><a class="nl" href="#faq">FAQ</a>
-<a href="#talk" class="btn btn-n" style="padding:11px 20px;font-size:14px">Talk to us</a>
+<a href="#talk" data-book class="btn btn-n" style="padding:11px 20px;font-size:14px">Book a call</a>
 </nav>
 </div>
 </header>
@@ -409,6 +409,58 @@ document.addEventListener('mouseleave',()=>{rg.style.opacity=dt.style.opacity=0}
 addEventListener('click',()=>{const n=f?22:12,cl=['#F28C1E','#FFB866','#2F6DB5','#12284C'];for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.3,s=(f?3.2:2)+Math.random()*2;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:cl[i%4]})}});
 (function Lp(){rx+=(x-rx)*.18;ry+=(y-ry)*.18;rg.style.left=(f?x:rx)+'px';rg.style.top=(f?y:ry)+'px';c.clearRect(0,0,cv.width,cv.height);P=P.filter(p=>p.l>0);
 P.forEach(p=>{c.strokeStyle=p.c;c.globalAlpha=p.l;c.lineWidth=2;c.lineCap='round';c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*3,p.y-p.vy*3);c.stroke();p.x+=p.vx;p.y+=p.vy;p.vx*=.92;p.vy*=.92;p.vy+=.05;p.l-=.03});c.globalAlpha=1;requestAnimationFrame(Lp)})();
+})();
+</script>
+
+<!-- ===== Aspire & Beyond: leads + Calendly. Fill in the 3 values below. ===== -->
+<script>
+window.AB_CONFIG = {
+  SUPABASE_URL: "PASTE_SUPABASE_PROJECT_URL",      // e.g. https://abcd1234.supabase.co
+  SUPABASE_ANON_KEY: "PASTE_SUPABASE_ANON_KEY",    // Project settings → API → anon public key
+  CALENDLY_URL: "PASTE_CALENDLY_LINK"              // e.g. https://calendly.com/aspireandbeyond/intro-call
+};
+</script>
+<link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet">
+<script src="https://assets.calendly.com/assets/external/widget.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+.ab-msg{font-size:15px;margin-top:6px;min-height:20px}
+.ab-ok{background:#1A355F;border:1px solid #2A4470;border-radius:18px;padding:26px;color:#fff}
+.ab-ok h3{color:#fff;font-size:28px;margin:0}
+</style>
+<script>
+(function(){
+  const C = window.AB_CONFIG || {};
+  const ready = v => v && !v.startsWith('PASTE_');
+  const sb = (ready(C.SUPABASE_URL) && ready(C.SUPABASE_ANON_KEY) && window.supabase) ? window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY) : null;
+  function openCal(name, email){
+    if(!ready(C.CALENDLY_URL)) { alert('Booking link coming soon. Please write to hello@aspireandbeyond.org'); return; }
+    const url = C.CALENDLY_URL + (name||email ? ('?' + new URLSearchParams({name:name||'', email:email||''}).toString()) : '');
+    if (window.Calendly) Calendly.initPopupWidget({ url }); else window.open(url, '_blank');
+  }
+  window.abOpenCalendly = openCal;
+  // Book buttons: any link with data-book opens Calendly
+  document.querySelectorAll('[data-book]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openCal(); }));
+  const form = document.querySelector('#talk form'); if(!form) return;
+  const [nameEl, emailEl] = form.querySelectorAll('input'); const stageEl = form.querySelector('select');
+  const btn = form.querySelector('button[type=submit]');
+  const msg = document.createElement('div'); msg.className = 'ab-msg'; msg.setAttribute('role','status'); form.appendChild(msg);
+  form.removeAttribute('onsubmit');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = nameEl.value.trim(), email = emailEl.value.trim(), stage = stageEl.value;
+    if(!name){ msg.textContent = 'Please add your name.'; nameEl.focus(); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ msg.textContent = 'Please add a valid email.'; emailEl.focus(); return; }
+    btn.disabled = true; msg.textContent = 'Sending…';
+    const p = new URLSearchParams(location.search);
+    const row = { name, email, stage, page: location.pathname || '/', source: p.get('utm_source') || (document.referrer ? new URL(document.referrer).hostname : 'direct'), campaign: p.get('utm_campaign') || null };
+    let ok = true;
+    if (sb) { const { error } = await sb.from('leads').insert(row); ok = !error; if (error) console.error(error); }
+    if (!ok) { btn.disabled = false; msg.textContent = 'Something went wrong. Please try again, or write to hello@aspireandbeyond.org'; return; }
+    form.innerHTML = '<div class="ab-ok"><h3>Thank you, ' + name.replace(/[<>&"]/g,'') + '.</h3><p style="margin:10px 0 18px;color:#C7D2E3;font-size:17px">We’ve got your details. Pick a time that suits you for a short intro call.</p><button type="button" class="btn" id="abBook" style="border:0;cursor:pointer;font-family:inherit;background:#F28C1E;color:#12284C">Choose a time →</button></div>';
+    document.getElementById('abBook').onclick = () => openCal(name, email);
+    openCal(name, email);
+  });
 })();
 </script>
 </body>

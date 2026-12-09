@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Leads · Aspire &amp; Beyond</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&amp;family=Lato:wght@400;700;900&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#EEF2F7;--navy:#12284C;--ink:#16213A;--mute:#5E6B80;--line:#D7DFEA;--or:#F28C1E;--ord:#C9690A}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Lato,system-ui,sans-serif}
+h1{font-family:Fraunces,Georgia,serif;font-weight:400;color:var(--navy);margin:0;font-size:36px}
+.w{max-width:1200px;margin:0 auto;padding:28px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+button,.b{border:0;border-radius:999px;padding:10px 18px;font:900 14px Lato,sans-serif;cursor:pointer;background:var(--navy);color:#fff}
+.g{background:#fff;color:var(--navy);border:1px solid var(--line)}
+input,select,textarea{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.stats .card b{display:block;font-family:Fraunces,serif;font-weight:400;font-size:34px;color:var(--navy);line-height:1.1}
+.stats .card span{font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--ord);text-transform:uppercase}
+.tw{overflow-x:auto;border-radius:18px;border:1px solid var(--line);background:#fff}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th{text-align:left;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:12px;border-bottom:1px solid var(--line);background:#F7F9FC}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+td textarea{width:100%;min-height:38px;resize:vertical}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900;background:#FFF4E6;color:var(--ord)}
+.mute{color:var(--mute)}.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="w">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+  <div><div style="font-size:12px;font-weight:900;letter-spacing:.18em;color:var(--ord)">ASPIRE &amp; BEYOND</div><h1>Leads <em style="color:var(--ord)">tracker</em></h1></div>
+  <div id="who" class="mute"></div>
+</div>
+
+<!-- login -->
+<div id="login" class="card hidden" style="max-width:440px;margin-top:40px">
+  <h2 style="font-family:Fraunces,serif;font-weight:400;color:var(--navy);margin:0 0 6px">Team sign-in</h2>
+  <p class="mute" style="margin:0 0 16px">Enter your @aspireandbeyond.org email. We’ll send a sign-in link.</p>
+  <form id="lf" style="display:flex;gap:10px;flex-wrap:wrap"><input id="le" type="email" required placeholder="admin@aspireandbeyond.org" style="flex:1 1 220px"><button>Send link</button></form>
+  <p id="lm" class="mute" role="status" style="margin:12px 0 0"></p>
+</div>
+
+<!-- app -->
+<div id="app" class="hidden">
+  <div class="stats">
+    <div class="card"><span>Total</span><b id="sT">0</b></div>
+    <div class="card"><span>New</span><b id="sN">0</b></div>
+    <div class="card"><span>Call booked</span><b id="sC">0</b></div>
+    <div class="card"><span>First Light</span><b id="sF">0</b></div>
+    <div class="card"><span>Last 7 days</span><b id="s7">0</b></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+    <input id="q" placeholder="Search name or email" style="flex:1 1 240px">
+    <select id="fs"><option value="">All statuses</option></select>
+    <button class="g" id="rf">Refresh</button>
+    <button class="g" id="csv">Export CSV</button>
+    <button class="g" id="lo">Sign out</button>
+  </div>
+  <div class="tw"><table><thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Stage</th><th>Source</th><th>Status</th><th style="width:28%">Notes</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <p class="mute" id="em" style="margin-top:14px"></p>
+</div>
+</div>
+
+<script>
+// Same values as on the website
+const SUPABASE_URL = "PASTE_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY";
+const STATUSES = ["New","Contacted","Call booked","First Light","Not a fit"];
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+let rows = [];
+STATUSES.forEach(s => $('fs').insertAdjacentHTML('beforeend', `<option>${s}</option>`));
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function boot(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if(!session){ $('login').classList.remove('hidden'); $('app').classList.add('hidden'); $('who').textContent=''; return; }
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden'); $('who').textContent = session.user.email;
+  load();
+}
+async function load(){
+  const { data, error } = await sb.from('leads').select('*').order('created_at',{ascending:false});
+  if(error){ $('em').textContent = 'Could not load leads: ' + error.message; return; }
+  rows = data || []; $('em').textContent = rows.length ? '' : 'No leads yet. They’ll appear here as soon as someone fills the form.'; render();
+}
+function render(){
+  const q = $('q').value.toLowerCase(), f = $('fs').value;
+  const list = rows.filter(r => (!f || r.status===f) && (!q || (r.name+' '+r.email).toLowerCase().includes(q)));
+  const wk = Date.now() - 7*864e5;
+  $('sT').textContent = rows.length; $('sN').textContent = rows.filter(r=>r.status==='New').length;
+  $('sC').textContent = rows.filter(r=>r.status==='Call booked').length; $('sF').textContent = rows.filter(r=>r.status==='First Light').length;
+  $('s7').textContent = rows.filter(r=>new Date(r.created_at).getTime()>wk).length;
+  $('tb').innerHTML = list.map(r => `<tr>
+    <td class="mute">${new Date(r.created_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}</td>
+    <td><b>${esc(r.name)}</b></td>
+    <td><a href="mailto:${esc(r.email)}" style="color:var(--navy)">${esc(r.email)}</a></td>
+    <td><span class="pill">${esc(r.stage)}</span></td>
+    <td class="mute">${esc(r.source)}${r.campaign?' · '+esc(r.campaign):''}<br><small>${esc(r.page)}</small></td>
+    <td><select data-id="${r.id}" data-k="status">${STATUSES.map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select></td>
+    <td><textarea data-id="${r.id}" data-k="notes" placeholder="Add a note">${esc(r.notes)}</textarea></td></tr>`).join('');
+}
+$('tb').addEventListener('change', async e => {
+  const el = e.target, id = el.dataset.id, k = el.dataset.k; if(!id) return;
+  const { error } = await sb.from('leads').update({ [k]: el.value }).eq('id', id);
+  if(error){ alert('Not saved: ' + error.message); return; }
+  const r = rows.find(x=>x.id===id); if(r) r[k] = el.value; render();
+});
+$('q').oninput = render; $('fs').onchange = render; $('rf').onclick = load;
+$('lo').onclick = async () => { await sb.auth.signOut(); boot(); };
+$('csv').onclick = () => {
+  const h = ['created_at','name','email','stage','source','campaign','page','status','notes'];
+  const csv = [h.join(',')].concat(rows.map(r => h.map(k => '"' + String(r[k] ?? '').replace(/"/g,'""') + '"').join(','))).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = 'aspire-leads.csv'; a.click();
+};
+$('lf').onsubmit = async e => {
+  e.preventDefault(); $('lm').textContent = 'Sending…';
+  const { error } = await sb.auth.signInWithOtp({ email: $('le').value.trim(), options:{ emailRedirectTo: location.href.split('#')[0] } });
+  $('lm').textContent = error ? ('Error: ' + error.message) : 'Check your inbox for the sign-in link.';
+};
+sb.auth.onAuthStateChange(() => boot());
+boot();
+</script>
+</body>
+</html>
