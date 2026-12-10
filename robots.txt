@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /leads.html
+
+Sitemap: https://www.aspireandbeyond.org/sitemap.xml
